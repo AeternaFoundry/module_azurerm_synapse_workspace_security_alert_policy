@@ -46,6 +46,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.synapse_workspace_security_alert_policies : (
+        contains(["Disabled", "Enabled", "New"], v.policy_state)
+      )
+    ])
+    error_message = "must be one of: Disabled, Enabled, New"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspace_security_alert_policies : (
         v.storage_account_access_key == null || (length(v.storage_account_access_key) > 0)
       )
     ])
@@ -59,6 +67,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
