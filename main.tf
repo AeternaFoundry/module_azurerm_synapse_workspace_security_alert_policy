@@ -14,5 +14,15 @@ resource "azurerm_synapse_workspace_security_alert_policy" "synapse_workspace_se
   retention_days               = each.value.retention_days
   storage_account_access_key   = each.value.storage_account_access_key != null ? each.value.storage_account_access_key : try(data.azurerm_key_vault_secret.storage_account_access_key[each.key].value, null)
   storage_endpoint             = each.value.storage_endpoint
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
